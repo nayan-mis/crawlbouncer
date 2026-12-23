@@ -1,0 +1,23 @@
+{
+  "name": "crawlbouncer",
+  "version": "0.1.0",
+  "description": "Add CrawlBouncer to any app in one line: allow or block each AI crawler and agent from Next.js, Express, Cloudflare Workers, Vercel, Bun, Deno or Hono.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": ["ai-crawlers", "gptbot", "claudebot", "ai-agents", "bot-detection", "robots-txt", "nextjs", "cloudflare-workers", "express", "middleware"],
+  "repository": { "type": "git", "url": "git+https://github.com/nayan-mis/crawlbouncer.git", "directory": "integrations/js" },
+  "license": "MIT",
+  "sideEffects": false
+}
