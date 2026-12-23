@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="CrawlBouncer: choose which AI crawlers and agents get into your site">
+  <rect width="1280" height="640" fill="#0A0A0A"/>
+  <g font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+    <g transform="translate(72,92)">
+      <rect width="34" height="34" rx="7" fill="#F5F5F5"/>
+      <path d="M8 11h18M8 17h12M8 23h16" stroke="#0A0A0A" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="26" cy="23" r="3.4" fill="#16A34A"/>
+      <text x="48" y="26" font-size="24" font-weight="600" fill="#F5F5F5">CrawlBouncer</text>
+    </g>
+    <text x="72" y="236" font-size="58" font-weight="700" fill="#F5F5F5" letter-spacing="-1.5">A bouncer for</text>
+    <text x="72" y="304" font-size="58" font-weight="700" fill="#F5F5F5" letter-spacing="-1.5">your website.</text>
+    <text x="72" y="372" font-size="58" font-weight="700" fill="#6B6B6B" letter-spacing="-1.5">The guests are AI.</text>
+    <text x="72" y="430" font-size="21" fill="#A3A3A3">Allow or block every AI crawler and agent, per path.</text>
+    <text x="72" y="460" font-size="21" fill="#A3A3A3">Watch them arrive live. Self-hosted, open source.</text>
+    <g transform="translate(72,500)">
+      <rect width="430" height="48" rx="8" fill="#141414" stroke="#2A2A2A"/>
+      <text x="20" y="31" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="17" fill="#D4D4D4"><tspan fill="#7C7C7C">app.use(</tspan>crawlbouncer<tspan fill="#7C7C7C">({ edgeKey }))</tspan></text>
+    </g>
+  </g>
+  <g transform="translate(640,92)" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+    <rect width="568" height="456" rx="14" fill="#111111" stroke="#242424"/>
+    <circle cx="30" cy="34" r="5" fill="#16A34A"/>
+    <circle cx="30" cy="34" r="10" fill="#16A34A" opacity="0.18"/>
+    <text x="48" y="40" font-size="16" font-weight="600" fill="#F5F5F5">Live</text>
+    <text x="96" y="40" font-size="14" fill="#6B6B6B">yoursite.com</text>
+    <line x1="0" y1="64" x2="568" y2="64" stroke="#1F1F1F"/>
+    <text x="24" y="106" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#6B6B6B">20:41:07</text>
+    <text x="108" y="99" font-size="16" font-weight="600" fill="#F5F5F5">GPTBot</text>
+    <text x="108" y="118" font-size="12.5" fill="#6B6B6B">OpenAI · <tspan fill="#B45309">Training scraper</tspan></text>
+    <rect x="470" y="87" width="74" height="26" rx="5" fill="#2A1212"/>
+    <text x="507" y="105" font-size="12.5" font-weight="700" fill="#DC2626" text-anchor="middle" letter-spacing="0.6">BLOCK</text>
+    <line x1="24" y1="129" x2="544" y2="129" stroke="#1A1A1A"/>
+    <text x="24" y="171" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#6B6B6B">20:41:09</text>
+    <text x="108" y="164" font-size="16" font-weight="600" fill="#F5F5F5">ChatGPT-Agent</text>
+    <text x="108" y="183" font-size="12.5" fill="#6B6B6B">OpenAI · <tspan fill="#A78BFA">Browser agent</tspan></text>
+    <rect x="470" y="152" width="74" height="26" rx="5" fill="#0F2416"/>
+    <text x="507" y="170" font-size="12.5" font-weight="700" fill="#16A34A" text-anchor="middle" letter-spacing="0.6">ALLOW</text>
+    <line x1="24" y1="194" x2="544" y2="194" stroke="#1A1A1A"/>
+    <text x="24" y="236" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#6B6B6B">20:41:12</text>
+    <text x="108" y="229" font-size="16" font-weight="600" fill="#F5F5F5">ClaudeBot</text>
+    <text x="108" y="248" font-size="12.5" fill="#6B6B6B">Anthropic · <tspan fill="#B45309">Training scraper</tspan></text>
+    <rect x="470" y="217" width="74" height="26" rx="5" fill="#2A1212"/>
+    <text x="507" y="235" font-size="12.5" font-weight="700" fill="#DC2626" text-anchor="middle" letter-spacing="0.6">BLOCK</text>
+    <line x1="24" y1="259" x2="544" y2="259" stroke="#1A1A1A"/>
+    <text x="24" y="301" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#6B6B6B">20:41:15</text>
+    <text x="108" y="294" font-size="16" font-weight="600" fill="#F5F5F5">Claude-Code</text>
+    <text x="108" y="313" font-size="12.5" fill="#6B6B6B">Anthropic · <tspan fill="#A78BFA">Coding agent</tspan></text>
+    <rect x="470" y="282" width="74" height="26" rx="5" fill="#0F2416"/>
+    <text x="507" y="300" font-size="12.5" font-weight="700" fill="#16A34A" text-anchor="middle" letter-spacing="0.6">ALLOW</text>
+    <line x1="24" y1="324" x2="544" y2="324" stroke="#1A1A1A"/>
+    <text x="24" y="366" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#6B6B6B">20:41:18</text>
+    <text x="108" y="359" font-size="16" font-weight="600" fill="#F5F5F5">Bytespider</text>
+    <text x="108" y="378" font-size="12.5" fill="#6B6B6B">ByteDance · <tspan fill="#B45309">Training scraper</tspan></text>
+    <rect x="470" y="347" width="74" height="26" rx="5" fill="#2A1212"/>
+    <text x="507" y="365" font-size="12.5" font-weight="700" fill="#DC2626" text-anchor="middle" letter-spacing="0.6">BLOCK</text>
+    <line x1="24" y1="389" x2="544" y2="389" stroke="#1A1A1A"/>
+    <text x="24" y="431" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#6B6B6B">20:41:22</text>
+    <text x="108" y="424" font-size="16" font-weight="600" fill="#F5F5F5">Perplexity-User</text>
+    <text x="108" y="443" font-size="12.5" fill="#6B6B6B">Perplexity · <tspan fill="#A3A3A3">Assistant fetch</tspan></text>
+    <rect x="470" y="412" width="74" height="26" rx="5" fill="#0F2416"/>
+    <text x="507" y="430" font-size="12.5" font-weight="700" fill="#16A34A" text-anchor="middle" letter-spacing="0.6">ALLOW</text>
+  </g>
+</svg>

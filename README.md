@@ -1,8 +1,10 @@
 # CrawlBouncer
 
+![CrawlBouncer: a bouncer for your website. The guests are AI.](docs/assets/banner.png)
+
 **A bouncer for your website. The guests are robots.**
 
-**Description:** CrawlBouncer is a free, self-hosted gateway that sits in front of your site and decides, per AI crawler and per path, whether to **allow** it or **block** it. It comes with a dashboard, a web firewall, rate limiting and a `robots.txt` generator.
+**Description:** CrawlBouncer is a free, self-hosted gateway that decides, per AI crawler or agent and per path, whether to **allow** it or **block** it. Put it in front of your site, or add it to your app in one line. You get a live view of every AI visit, a dashboard, a web firewall, rate limiting and a `robots.txt` generator.
 
 **Free and open source. No hosted service, no telemetry.** You run it, you own it.
 
@@ -21,10 +23,20 @@ Tools for this already exist, but most are closed and run on someone else's serv
 
 The bouncer keeps a guest list, and it's really two lists in one.
 
-- **Per crawler.** `allow` / `block` for GPTBot, ClaudeBot, PerplexityBot, Bytespider, CCBot and more — each crawler tagged with a risk rating.
+- **Per crawler or agent.** `allow` / `block` for GPTBot, ClaudeBot, ChatGPT Agent, Claude Code, PerplexityBot, Bytespider, CCBot and 30-odd more, each tagged with what it is for and a risk rating.
 - **Per path.** `/blog/` open, `/premium/` closed — whatever you like.
 
-The defaults are opinionated but sane: bulk training scrapers get the door shut by default; bots that fetch a page because a human asked an assistant (and usually send the answer back to that human) get in.
+Every known bot has a **kind**, so you can tell a scraper from someone's assistant at a glance:
+
+| Kind | What it is | Default |
+|---|---|---|
+| Training scraper | Collects pages in bulk to train models (GPTBot, ClaudeBot, Bytespider, CCBot) | block |
+| AI search | Indexes pages for an AI answer engine that links back (OAI-SearchBot, PerplexityBot) | allow |
+| Assistant fetch | Fetches one page because a person asked an assistant (ChatGPT-User, Claude-User) | allow |
+| Browser agent | Clicks through your site for a person (ChatGPT Agent, Claude Agent, Google Agent, Manus) | allow |
+| Coding agent | A coding tool reading your docs or pages (Claude Code, Codex, Cursor, Devin, Gemini CLI) | allow |
+
+The defaults are opinionated but sane: bulk training scrapers get the door shut; bots acting because a person asked get in. Change any of them in one click.
 
 ## What the bouncer checks
 
@@ -46,10 +58,49 @@ The defaults are opinionated but sane: bulk training scrapers get the door shut 
 You point your domain's DNS at CrawlBouncer and it stands at the door. Full pipeline, all checks.
 
 ### Bolt-on
-You keep your own stack and just ask CrawlBouncer for a decision: `POST /v1/decide` runs the bot detection and crawler rules and returns the call.
+You keep your own stack and just ask CrawlBouncer for a decision: `POST /v1/decide` runs the bot detection and crawler rules and returns the call. The adapters below do this for you.
+
+## Add it to your app in one line
+
+Add your site in the dashboard as **bolt-on**, keep the edge key it shows in a server-side variable (`CB_EDGE_KEY`), then:
+
+**Next.js** (`middleware.js`)
+```js
+import { nextMiddleware } from 'crawlbouncer'
+export const middleware = nextMiddleware({ edgeKey: process.env.CB_EDGE_KEY, apiBase: process.env.CB_API })
+```
+
+**Cloudflare Workers, Vercel, Bun, Deno, Hono**
+```js
+import { withCrawlBouncer } from 'crawlbouncer'
+export default { fetch: withCrawlBouncer(app.fetch, (env) => ({ edgeKey: env.CB_EDGE_KEY, apiBase: env.CB_API })) }
+```
+
+**Express**
+```js
+import { express as crawlbouncer } from 'crawlbouncer'
+app.use(crawlbouncer({ edgeKey: process.env.CB_EDGE_KEY, apiBase: process.env.CB_API }))
+```
+
+**FastAPI / Starlette**
+```python
+from crawlbouncer import ASGIMiddleware
+app.add_middleware(ASGIMiddleware, edge_key=os.environ["CB_EDGE_KEY"], api_base=os.environ["CB_API"])
+```
+
+**Flask / Django**
+```python
+from crawlbouncer import WSGIMiddleware
+app.wsgi_app = WSGIMiddleware(app.wsgi_app, edge_key=os.environ["CB_EDGE_KEY"])
+```
+
+**nginx:** see [`integrations/bolt-on/nginx-njs`](integrations/bolt-on/nginx-njs).
+
+Each adapter is one file with no dependencies: [JavaScript](integrations/js) · [Python](integrations/python). They cache decisions for a minute, time out fast, and let you choose fail-open or fail-closed. They are not on npm or PyPI yet; copy the file for now.
 
 ## Back office
 
+- **Live** — every AI crawler and agent as it arrives, what it is, and what the bouncer did (filter: all AI, agents only, blocked)
 - **Dashboard** — who visited, which bots, what the bouncer did
 - **robots.txt generator** — always matches your rules
 - **Agent Mirror** *(optional)* — serve allowed crawlers a clean text version of a page
@@ -57,7 +108,8 @@ You keep your own stack and just ask CrawlBouncer for a decision: `POST /v1/deci
 
 ## Honest limitations
 
-- Crawlers are recognised by User-Agent only; a scraper can lie. Real verification (published IP ranges, reverse DNS, or the HTTP Message Signatures / "Web Bot Auth" standard) isn't implemented yet.
+- CrawlBouncer watches **visits to your website**. It does not watch what a coding agent does inside your repo or on your computer.
+- Crawlers are recognised by User-Agent only; a scraper can lie. Some browser agents use a normal Chrome User-Agent and look like a person. Real verification (published IP ranges, reverse DNS, or the HTTP Message Signatures / "Web Bot Auth" standard) isn't implemented yet.
 - `Google-Extended` and `Applebot-Extended` are robots.txt tokens, not User-Agents — they can only be controlled through the generated `robots.txt`.
 - Unknown bots (curl, headless browsers, scripts) fall to the generic risk/rate-limit ladder, not per-crawler rules.
 - Bolt-on mode only classifies named AI crawlers; WAF, rate limiting and flood protection aren't applied there by design (your CDN does that).
@@ -122,7 +174,7 @@ Everything is an environment variable (or a line in `.env`). The commented [`.en
 backend/      FastAPI app (app/), tests (tests/)
 frontend/     React dashboard (Vite)
 web/          Landing page + login / signup / reset pages
-integrations/ Bolt-on snippets for Node and nginx
+integrations/ One-line adapters: js/ (Next.js, Express, Workers...), python/ (ASGI, WSGI), bolt-on/ (nginx, legacy Node)
 deploy/       Caddy example
 docs/         Architecture, known limitations, GitHub publishing guide
 ```
@@ -133,9 +185,11 @@ docs/         Architecture, known limitations, GitHub publishing guide
 cd backend  && pip install -r requirements-dev.txt && python -m pytest tests/
 cd frontend && npm ci && npm test
 node --test integrations/bolt-on/node/cbMiddleware.test.js
+node --test integrations/js/test/*.test.js
+cd integrations/python && python -m pytest tests
 ```
 
-CI runs all three on every push.
+CI runs them on every push.
 
 ## Contributing
 

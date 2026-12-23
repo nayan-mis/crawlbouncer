@@ -3,7 +3,15 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**", ".github/ISSUE_TEMPLATE/**"]
   pull_request:
+    paths-ignore: ["**.md", "docs/**", ".github/ISSUE_TEMPLATE/**"]
+
+# A newer push to the same branch cancels the older run, so a burst of
+# commits costs one run, not one per commit.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend:
@@ -45,3 +53,14 @@ jobs:
         with:
           node-version: "22"
       - run: node --test integrations/bolt-on/node/cbMiddleware.test.js
+      - run: node --test integrations/js/test/*.test.js
+
+  python-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: python -m pytest integrations/python/tests -q
