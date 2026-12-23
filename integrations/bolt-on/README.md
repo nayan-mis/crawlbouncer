@@ -1,5 +1,10 @@
 # Bolt-on integration snippets
 
+> **New:** for most apps, use the one-line adapters instead:
+> [`integrations/js`](../js) (Next.js, Express, Cloudflare Workers, Vercel, Bun, Deno, Hono) and
+> [`integrations/python`](../python) (FastAPI, Starlette, Flask, Django). The Node snippet below
+> still works and is kept for existing users; the nginx one is still the way for nginx.
+
 Use these when you want to **keep your existing CDN/proxy/app server** instead of
 sending traffic through CrawlBouncer. Your own server calls `POST /v1/decide`
 before serving each request and enforces the answer.
@@ -7,7 +12,8 @@ before serving each request and enforces the answer.
 Add a domain in **bolt-on** mode in the dashboard; it shows an edge key once.
 Keep that key on your server. Never put it in browser code.
 
-The answer is JSON: `{"action": "allow" | "block", ...}`
+The answer is JSON: `{"action": "allow" | "block", "crawler_name": ..., "company": ..., "kind": ...}`
+(`kind` is `training`, `search`, `assistant`, `agent` or `coding_agent`; it is only there for named bots).
 
 | action    | what you should do                                                    |
 |-----------|-----------------------------------------------------------------------|

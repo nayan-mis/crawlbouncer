@@ -24,6 +24,15 @@ KNOWN_BOT_AGENTS = [
     ("cohere-ai/1.0",                                           "cohere-ai",        "Cohere"),
     ("AI2Bot/0.1",                                              "AI2Bot",           "Allen AI"),
     ("Diffbot/4.0",                                             "Diffbot",          "Diffbot"),
+    # Browser agents, coding agents and newer scrapers
+    ("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 ChatGPT-Agent", "ChatGPT-Agent", "OpenAI"),
+    ("Mozilla/5.0 (compatible; Claude-Agent/1.0)",              "Claude-Agent",     "Anthropic"),
+    ("claude-code/2.1.0",                                       "Claude-Code",      "Anthropic"),
+    ("Mozilla/5.0 (compatible; Google-Agent)",                  "Google-Agent",     "Google"),
+    ("Mozilla/5.0 (compatible; DeepSeekBot/1.0)",               "DeepSeekBot",      "DeepSeek"),
+    ("Mozilla/5.0 (compatible; DuckAssistBot/1.2)",             "DuckAssistBot",    "DuckDuckGo"),
+    ("Mozilla/5.0 (compatible; MistralAI-User/1.0)",            "MistralAI-User",   "Mistral"),
+    ("cohere-training-data-crawler",                            "cohere-training-data-crawler", "Cohere"),
 ]
 
 @pytest.mark.parametrize("ua,expected_name,expected_company", KNOWN_BOT_AGENTS)
@@ -143,3 +152,37 @@ def test_all_crawlers_have_valid_action():
     valid = {"allow", "block"}
     for name, info in CRAWLERS.items():
         assert info["default_action"] in valid, f"Crawler '{name}' has invalid action: {info['default_action']}"
+
+
+# ─────────────────────────────────────────────────────────────────
+# KINDS (what each bot is for)
+# ─────────────────────────────────────────────────────────────────
+
+from app.middleware.bot_detection import KINDS
+
+
+def test_every_crawler_has_a_known_kind():
+    for name, info in CRAWLERS.items():
+        assert info.get("kind") in KINDS, f"Crawler '{name}' has kind {info.get('kind')!r}"
+
+
+def test_bots_acting_for_a_person_default_to_allow():
+    """Assistants, browser agents and coding agents act because a person asked.
+    Blocking them by default would break that person's request, so they start
+    allowed (cohere-ai is the one long-standing exception, kept as it was)."""
+    for name, info in CRAWLERS.items():
+        if info["kind"] in ("agent", "coding_agent"):
+            assert info["default_action"] == "allow", name
+
+
+def test_detect_reports_kind():
+    assert detect("GPTBot/1.1").kind == "training"
+    assert detect("ChatGPT-User/1.0").kind == "assistant"
+    assert detect("Mozilla/5.0 ChatGPT Agent").kind == "agent"
+    assert detect("claude-code/2.1.0").kind == "coding_agent"
+    assert detect("Mozilla/5.0 Chrome/124.0").kind is None
+
+
+def test_claude_user_is_not_mistaken_for_claude_code():
+    assert detect("Claude-User/1.0").crawler_name == "Claude-User"
+    assert detect("claude-code/1.0").crawler_name == "Claude-Code"

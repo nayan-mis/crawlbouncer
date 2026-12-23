@@ -1,0 +1,37 @@
+name: New crawler or agent
+description: Ask CrawlBouncer to recognise an AI crawler, assistant, browser agent or coding agent
+labels: ["crawler-signature", "good first issue"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: As it appears in the User-Agent, e.g. ExampleBot
+    validations:
+      required: true
+  - type: input
+    id: ua
+    attributes:
+      label: A full User-Agent string you have seen
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it for?
+      options:
+        - Training scraper (collects pages to train models)
+        - AI search (indexes pages for an answer engine)
+        - Assistant fetch (fetches one page because a person asked)
+        - Browser agent (clicks through a site for a person)
+        - Coding agent (a coding tool reading docs or pages)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: The operator's own page about the bot, or its ai.robots.txt entry
+    validations:
+      required: true

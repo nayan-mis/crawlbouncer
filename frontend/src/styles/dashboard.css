@@ -169,6 +169,8 @@ td.right{text-align:right}
 .b-red{background:var(--red-bg);color:var(--red)}
 .b-blue{background:var(--blue-bg);color:var(--blue)}
 .b-neutral{background:var(--surface-2);color:var(--t2);border-color:var(--border)}
+.b-purple{background:rgba(124,58,237,.08);color:#7C3AED}
+[data-theme="dark"] .b-purple{background:rgba(167,139,250,.12);color:#A78BFA}
 
 /* ── Pill tabs ───────────────────────────────────── */
 .pill-tabs{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:2px;gap:1px}
