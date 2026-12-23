@@ -38,23 +38,38 @@ export default function Live({ refreshKey }) {
   useEffect(() => {
     if (!currentDomain || paused) return undefined
     let cancelled = false
+    let timer = null
 
+    // One poll at a time: the next one is scheduled only after this one ends,
+    // so a slow server never gets two requests with the same after_id.
     async function poll() {
-      const params = new URLSearchParams({
-        domain_id: currentDomain.id,
-        show,
-        after_id: String(lastId.current),
-        limit: '50',
-      })
-      const data = await api.get(`/api/stats/live?${params}`)
-      if (cancelled || !data) return
-      lastId.current = data.last_id || lastId.current
-      setRows((prev) => [...(data.items || []), ...(prev || [])].slice(0, MAX_ROWS))
+      let more = false
+      try {
+        const params = new URLSearchParams({
+          domain_id: currentDomain.id,
+          show,
+          after_id: String(lastId.current),
+          limit: '50',
+        })
+        const data = await api.get(`/api/stats/live?${params}`)
+        if (cancelled) return
+        if (data) {
+          lastId.current = data.last_id || lastId.current
+          more = Boolean(data.more)
+          setRows((prev) => {
+            const known = new Set((prev || []).map((r) => r.id))
+            const fresh = (data.items || []).filter((r) => !known.has(r.id))
+            return [...fresh, ...(prev || [])].slice(0, MAX_ROWS)
+          })
+        }
+      } catch {
+        // Network hiccup: keep what we have and try again on the next tick.
+      }
+      if (!cancelled) timer = setTimeout(poll, more ? 0 : POLL_MS)
     }
 
     poll()
-    const timer = setInterval(poll, POLL_MS)
-    return () => { cancelled = true; clearInterval(timer) }
+    return () => { cancelled = true; clearTimeout(timer) }
   }, [currentDomain, show, paused, refreshKey])
 
   return (

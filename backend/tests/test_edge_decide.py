@@ -226,6 +226,25 @@ class TestLiveFeed:
                             params={"domain_id": data["id"], "show": "all"}).json()
         assert theirs["items"] == []
 
+    def test_live_feed_does_not_skip_a_burst(self, client, auth_headers):
+        data = _create_bolt_on_domain(client, auth_headers, "boltonliveburst.com")
+        key, domain_id = data["edge_api_key"], data["id"]
+        self._decide(client, key, "GPTBot/1.1", "/before")   # so the first load has a last_id
+        start = client.get("/api/stats/live", headers=auth_headers,
+                           params={"domain_id": domain_id}).json()["last_id"]
+        for i in range(5):
+            self._decide(client, key, "GPTBot/1.1", f"/p{i}")
+        seen, after, polls = [], start, 0
+        while True:
+            page = client.get("/api/stats/live", headers=auth_headers,
+                              params={"domain_id": domain_id, "after_id": after, "limit": 2}).json()
+            seen = [i["path"] for i in page["items"]] + seen
+            after, polls = page["last_id"], polls + 1
+            if not page["more"]:
+                break
+        assert seen == ["/p4", "/p3", "/p2", "/p1", "/p0"]
+        assert polls == 3
+
     def test_live_feed_needs_login(self, client):
         assert client.get("/api/stats/live").status_code in (401, 403)
 

@@ -164,8 +164,9 @@ def live(
     show: str = Query("ai", pattern="^(ai|agents|blocked|all)$"),
     auth: dict = Depends(require_auth),
 ):
-    """Newest requests first, for the Live page. Poll it with after_id set to the
-    highest id you have already seen to get only what is new.
+    """Requests for the Live page, newest first. Poll it with after_id set to the
+    last_id you got back to get only what is new; if `more` is true, poll again
+    straight away.
 
     show: ai       named AI crawlers and agents (default)
           agents   only bots that act for a person: assistants, browser agents, coding agents
@@ -187,13 +188,20 @@ def live(
     elif show == "blocked":
         where.append("action = 'block'")
 
+    # First load (after_id=0): the newest `limit` rows. Later polls: the oldest
+    # rows after after_id first, so a burst bigger than `limit` is picked up over
+    # the next polls instead of being skipped. `more` says another poll would
+    # return rows right away.
+    order = "DESC" if after_id == 0 else "ASC"
     with get_db() as db:
         rows = db.execute(
             "SELECT id, timestamp, domain_id, path, method, user_agent, is_bot, crawler_name, "
             "company, action, status_code, response_ms FROM requests "
-            f"WHERE {' AND '.join(where)} ORDER BY id DESC LIMIT ?",
+            f"WHERE {' AND '.join(where)} ORDER BY id {order} LIMIT ?",
             tuple(args) + (limit,),
         ).fetchall()
+    if order == "ASC":
+        rows = list(reversed(rows))
 
     items = []
     for r in rows:
@@ -202,4 +210,8 @@ def live(
         item["kind"] = kind
         item["kind_label"] = KINDS.get(kind) if kind else ("Unknown bot" if item["is_bot"] else "Human")
         items.append(item)
-    return {"items": items, "last_id": items[0]["id"] if items else after_id}
+    return {
+        "items": items,                      # newest first
+        "last_id": items[0]["id"] if items else after_id,
+        "more": after_id > 0 and len(items) == limit,
+    }
