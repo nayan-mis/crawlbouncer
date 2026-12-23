@@ -145,6 +145,7 @@ def list_rules(domain_id: str, auth: dict = Depends(require_auth)):
         result.append({
             "crawler_name": name,
             "company":      info["company"],
+            "kind":         info.get("kind"),
             "risk":         info["risk"],
             "robots_only":  bool(info.get("robots_only")),
             "action":       rule.get("action", info["default_action"]),

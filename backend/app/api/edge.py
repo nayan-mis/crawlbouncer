@@ -91,4 +91,11 @@ def decide(body: DecideRequest, domain: dict = Depends(require_edge_key)):
 
     action = get_rule(domain_id, bot.crawler_name, body.path)["action"]
     _log_decision(domain_id, body, bot, action, started)
-    return {"action": action, "is_bot": True, "crawler_name": bot.crawler_name}
+    return {
+        "action": action,
+        "is_bot": True,
+        "crawler_name": bot.crawler_name,
+        "company": bot.company,
+        # training | search | assistant | agent | coding_agent
+        "kind": bot.kind,
+    }
