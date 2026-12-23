@@ -14,6 +14,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 // page loaded first.
 const Overview = lazy(() => import('./pages/Overview'))
 const Analytics = lazy(() => import('./pages/Analytics'))
+const Live = lazy(() => import('./pages/Live'))
 const Domains = lazy(() => import('./pages/Domains'))
 const Crawlers = lazy(() => import('./pages/Crawlers'))
 const WAF = lazy(() => import('./pages/WAF'))
@@ -21,6 +22,7 @@ const Settings = lazy(() => import('./pages/Settings'))
 
 const TITLES = {
   '/': 'Dashboard',
+  '/live': 'Live',
   '/analytics': 'Analytics',
   '/domains': 'Domains',
   '/crawlers': 'Crawlers',
@@ -53,6 +55,7 @@ function Shell() {
               <Suspense fallback={<div className="empty" style={{ padding: 60 }}>Loading…</div>}>
                 <Routes>
                   <Route path="/" element={<Overview refreshKey={refreshKey} />} />
+                  <Route path="/live" element={<Live refreshKey={refreshKey} />} />
                   <Route path="/analytics" element={<Analytics refreshKey={refreshKey} />} />
                   <Route path="/domains" element={<Domains refreshKey={refreshKey} />} />
                   <Route path="/crawlers" element={<Crawlers refreshKey={refreshKey} />} />

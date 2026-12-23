@@ -5,6 +5,7 @@ import { useDomain } from '../hooks/useDomain'
 const NAV = [
   { section: 'Overview', items: [
     { to: '/', label: 'Dashboard', icon: <path d="M1 1h5v5H1zM8 1h5v5H8zM1 8h5v5H1zM8 8h5v5H8z" /> },
+    { to: '/live', label: 'Live', icon: <><circle cx="7" cy="7" r="2" /><path d="M3.5 3.5a5 5 0 000 7M10.5 3.5a5 5 0 010 7" /></> },
     { to: '/analytics', label: 'Analytics', icon: <path d="M1 10.5L4.5 6.5 7 9 10.5 4 13 6M1 13h12" /> },
   ]},
   { section: 'Manage', items: [

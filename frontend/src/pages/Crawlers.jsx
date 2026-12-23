@@ -3,6 +3,7 @@ import { api } from '../api/client'
 import { fmt } from '../lib/format'
 import { useDomain } from '../hooks/useDomain'
 import { useToast } from '../components/Toast'
+import { KindBadge } from '../components/Badge'
 
 const RULE_CLASS = { allow: 'g', block: 'r' }
 const ACTIONS = ['allow', 'block']
@@ -58,7 +59,7 @@ export default function Crawlers({ refreshKey }) {
     <>
       <div className="page-header">
         <div className="page-title">Crawlers</div>
-        <div className="page-sub">Allow or block each AI crawler. Changes take effect immediately.</div>
+        <div className="page-sub">Allow or block each AI crawler and agent. Changes take effect immediately.</div>
       </div>
       <div className="panel">
         <div className="panel-head">
@@ -75,7 +76,7 @@ export default function Crawlers({ refreshKey }) {
         ) : (
         <div className="tbl-wrap">
           <table>
-            <thead><tr><th>Crawler</th><th>Company</th><th>Requests</th><th>Rule</th></tr></thead>
+            <thead><tr><th>Crawler</th><th>Company</th><th>What it is</th><th>Requests</th><th>Rule</th></tr></thead>
             <tbody>
               {crawlerList.map((c) => {
                 const name = c.crawler_name
@@ -85,6 +86,7 @@ export default function Crawlers({ refreshKey }) {
                   <tr key={name}>
                     <td className="t1">{name}{c.robots_only && <span style={{ color: 'var(--t3)', fontSize: 11, marginLeft: 6 }} title="This crawler never shows up as a User-Agent. It is only controlled through robots.txt.">robots.txt only</span>}</td>
                     <td style={{ color: 'var(--t2)' }}>{c.company}</td>
+                    <td><KindBadge kind={c.kind} /></td>
                     <td>{fmt(s?.requests || 0)}</td>
                     <td>
                       <div className="rule-toggle">

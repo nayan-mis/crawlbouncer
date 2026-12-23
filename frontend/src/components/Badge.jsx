@@ -20,3 +20,17 @@ export function SeverityBadge({ severity }) {
   const [cls, label] = SEVERITY[severity] || ['b-neutral', severity]
   return <span className={`badge ${cls}`}>{label}</span>
 }
+
+// What a bot is for, from the crawler registry's "kind" field.
+const KIND = {
+  training: ['b-amber', 'Training scraper'],
+  search: ['b-blue', 'AI search'],
+  assistant: ['b-neutral', 'Assistant fetch'],
+  agent: ['b-purple', 'Browser agent'],
+  coding_agent: ['b-purple', 'Coding agent'],
+}
+
+export function KindBadge({ kind, label }) {
+  const [cls, text] = KIND[kind] || ['b-neutral', label || '—']
+  return <span className={`badge ${cls}`}>{text}</span>
+}
